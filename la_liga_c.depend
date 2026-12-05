@@ -1,0 +1,127 @@
+# depslib dependency file v1.0
+1796461287 source:d:\la_liga_c\1-common-league\league.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"league.h"
+	"../3-teams/teams.h"
+	"../5-matches/matches.h"
+
+1796460852 d:\la_liga_c\1-common-league\league.h
+	"common.h"
+
+1796460852 d:\la_liga_c\1-common-league\common.h
+	<stdbool.h>
+
+1796460852 d:\la_liga_c\3-teams\teams.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\5-matches\matches.h
+	"../1-common-league/common.h"
+
+1796461318 source:d:\la_liga_c\10-menu\menu.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	<ctype.h>
+	"menu.h"
+	"../3-teams/teams.h"
+	"../4-players/players.h"
+	"../5-matches/matches.h"
+	"../6-records/records.h"
+	"../7-minutes/minutes.h"
+	"../8-profile/profile.h"
+	"../9-stats/stats.h"
+	"../1-common-league/league.h"
+	"../2-storage/storage.h"
+
+1796460852 d:\la_liga_c\10-menu\menu.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\4-players\players.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\6-records\records.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\7-minutes\minutes.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\8-profile\profile.h
+	"../1-common-league/common.h"
+
+1796460852 d:\la_liga_c\9-stats\stats.h
+	"../1-common-league/common.h"
+
+1796463755 d:\la_liga_c\2-storage\storage.h
+	"../1-common-league/common.h"
+
+1796463735 source:d:\la_liga_c\2-storage\storage.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"storage.h"
+	"../3-teams/teams.h"
+	"../4-players/players.h"
+	"../5-matches/matches.h"
+	"../6-records/records.h"
+	"../7-minutes/minutes.h"
+
+1796461293 source:d:\la_liga_c\3-teams\teams.c
+	<stdio.h>
+	<string.h>
+	"teams.h"
+	"../4-players/players.h"
+
+1796461302 source:d:\la_liga_c\4-players\players.c
+	<stdio.h>
+	<string.h>
+	"players.h"
+	"../8-profile/profile.h"
+	"../3-teams/teams.h"
+
+1796461304 source:d:\la_liga_c\5-matches\matches.c
+	<stdio.h>
+	<string.h>
+	"matches.h"
+	"../3-teams/teams.h"
+
+1796461308 source:d:\la_liga_c\6-records\records.c
+	<stdio.h>
+	"records.h"
+	"../5-matches/matches.h"
+	"../8-profile/profile.h"
+
+1796461311 source:d:\la_liga_c\7-minutes\minutes.c
+	<stdio.h>
+	"minutes.h"
+	"../5-matches/matches.h"
+	"../8-profile/profile.h"
+
+1796461313 source:d:\la_liga_c\8-profile\profile.c
+	<stdio.h>
+	<string.h>
+	"profile.h"
+	"../3-teams/teams.h"
+
+1796461316 source:d:\la_liga_c\9-stats\stats.c
+	<stdio.h>
+	"stats.h"
+	"../3-teams/teams.h"
+
+1796463735 source:d:\la_liga_c\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+	"1-common-league/common.h"
+	"10-menu/menu.h"
+	"2-storage/storage.h"
+	"3-teams/teams.h"
+	"4-players/players.h"
+	"5-matches/matches.h"
+	"6-records/records.h"
+	"7-minutes/minutes.h"
+	"8-profile/profile.h"
+	"9-stats/stats.h"
+	"1-common-league/league.h"
+

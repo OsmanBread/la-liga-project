@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="la_liga_c" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="bin/Debug/la_liga_c" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Debug/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+			</Target>
+			<Target title="Release">
+				<Option output="bin/Release/la_liga_c" prefix_auto="1" extension_auto="1" />
+				<Option object_output="obj/Release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+		</Compiler>
+		<Unit filename="1-common-league/common.h" />
+		<Unit filename="1-common-league/league.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="1-common-league/league.h" />
+		<Unit filename="10-menu/menu.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="10-menu/menu.h" />
+		<Unit filename="2-storage/storage.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="2-storage/storage.h" />
+		<Unit filename="3-teams/teams.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="3-teams/teams.h" />
+		<Unit filename="4-players/players.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="4-players/players.h" />
+		<Unit filename="5-matches/matches.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="5-matches/matches.h" />
+		<Unit filename="6-records/records.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="6-records/records.h" />
+		<Unit filename="7-minutes/minutes.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="7-minutes/minutes.h" />
+		<Unit filename="8-profile/profile.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="8-profile/profile.h" />
+		<Unit filename="9-stats/stats.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="9-stats/stats.h" />
+		<Unit filename="main.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions />
+	</Project>
+</CodeBlocks_project_file>
