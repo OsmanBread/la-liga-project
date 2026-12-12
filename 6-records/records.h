@@ -1,4 +1,4 @@
-/* records.h - goals and assists of a player in a match.  Owner: member 6 */
+/* records.h - goals and assists of a player in a match.  Owner: 3bslaammmm */
 #ifndef RECORDS_H
 #define RECORDS_H
 
