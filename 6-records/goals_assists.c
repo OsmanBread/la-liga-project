@@ -1,6 +1,7 @@
 #include <stddef.h>
-#include <stdbool.h>
-#include "league.h"
+#include "records.h"
+#include "../4-players/players.h"
+#include "../5-matches/matches.h"
 
 Player *getPlayerById(int playerId);
 Match *getMatchById(int matchId);
