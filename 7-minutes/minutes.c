@@ -1,14 +1,12 @@
 #include <stddef.h>
-#include <stdbool.h>
-#include "league.h"
-
-Player *getPlayerById(int playerId);
-Match *getMatchById(int matchId);
-PlayerRecord *addPlayerRecord(int matchId, int playerId);
+#include "minutes.h"
+#include "../6-records/records.h"
+#include "../5-matches/matches.h"
+#include "../8-profile/profile.h"
 
 bool isValidMinutes(int minutes)
 {
-    return minutes >= 0 && minutes <= 90;
+    return minutes >= MIN_MINUTES && minutes <= MAX_MINUTES;
 }
 
 bool setMinutes(int matchId, int playerId, int minutes)
@@ -24,6 +22,7 @@ bool setMinutes(int matchId, int playerId, int minutes)
     if (record == NULL)
         return false;
 
+    /* Overwrite this match's minutes while keeping the overall total correct. */
     player->minutes += minutes - record->minutes;
     record->minutes = minutes;
     return true;
@@ -35,8 +34,7 @@ int getMinutesInMatch(int matchId, int playerId)
     if (match == NULL || getPlayerById(playerId) == NULL)
         return -1;
 
-    for (int i = 0; i < match->recordCount; i++)
-    {
+    for (int i = 0; i < match->recordCount; i++) {
         if (match->playerRecords[i].playerId == playerId)
             return match->playerRecords[i].minutes;
     }
@@ -46,8 +44,5 @@ int getMinutesInMatch(int matchId, int playerId)
 int getTotalMinutes(int playerId)
 {
     Player *player = getPlayerById(playerId);
-    if (player == NULL)
-        return -1;
-
-    return player->minutes;
+    return player == NULL ? -1 : player->minutes;
 }
