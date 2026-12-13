@@ -1,30 +1,10 @@
-/* by yosrii
- * teams.c - صفحة الفرق ولاعبين الفريق
- * الجزء #3
- *
- * خوارزميات الداتا ستراكشر المستخدمة:
- *   - Linear Search : في getTeamById (البحث عن فريق برقمه)
- *   - Bubble Sort   : في sortPlayersByNumber (ترتيب اللاعبين
- *                     برقم القميص قبل عرضهم)
- */
+// by yosrii
+
 #include <stdio.h>
 #include <string.h>
 #include "teams.h"
 #include "players.h"   /* عشان deletePlayer بتاعة الجزء #4 */
 
-/* ---------------- صفحة الفرق ---------------- */
-
-/*
- * getTeamById
- * بتلف على قائمة الفرق وبترجع الفريق المطلوب برقمه.
- * لو الرقم مش موجود بترجع NULL.
- *
- * الخوارزمية المستخدمة: Linear Search (البحث الخطي)
- * بنعدي على الفرق واحد واحد لحد ما نلاقي الرقم المطلوب.
- *
- * (دي من الدوال المهمة في المشروع: أي دالة محتاجة فريق
- *  بتناديها ومش بتكتب لفة البحث تاني)
- */
 Team *getTeamById(int teamId)
 {
     for (int i = 0; i < teams.count; i++) {
@@ -35,19 +15,13 @@ Team *getTeamById(int teamId)
     return NULL;
 }
 
-/*
- * addTeam
- * بتضيف فريق جديد لقائمة teams بعد ما تتأكد إن الاسم مش مكرر.
- * بترجع مؤشر للفريق الجديد، أو NULL لو الاسم مكرر
- * أو القائمة مليانة.
- */
 Team *addTeam(const char *name, const char *city, const char *stadium)
 {
     if (teams.count >= MAX_TEAMS) {
         return NULL;   /* القائمة مليانة */
     }
 
-    /* التأكد إن الاسم مش مكرر */
+ 
     for (int i = 0; i < teams.count; i++) {
         if (strcmp(teams.items[i].name, name) == 0) {
             return NULL;   /* الاسم موجود قبل كده */
@@ -67,11 +41,7 @@ Team *addTeam(const char *name, const char *city, const char *stadium)
     return newTeam;
 }
 
-/*
- * getAllTeams
- * بتملأ المصفوفة اللي بتتبعتلها بكل الفرق وبترجع عددهم.
- * (المصفوفة لازم حجمها يكفي، يعني MAX_TEAMS)
- */
+
 int getAllTeams(Team result[])
 {
     for (int i = 0; i < teams.count; i++) {
@@ -80,10 +50,7 @@ int getAllTeams(Team result[])
     return teams.count;
 }
 
-/*
- * printTeams
- * بتعرض كل الفرق الموجودة: الرقم، الاسم، المدينة، الملعب.
- */
+
 void printTeams(void)
 {
     if (teams.count == 0) {
@@ -100,15 +67,7 @@ void printTeams(void)
     }
 }
 
-/* ---------------- لاعبين الفريق ---------------- */
 
-/*
- * getPlayersByTeam
- * بتجيب لاعبين فريق معين بس من قائمة players العامة:
- * بتملأ المصفوفة اللي بتتبعتلها بلاعبين الفريق
- * وبترجع عددهم.
- * (المصفوفة لازم حجمها يكفي، يعني MAX_PLAYERS)
- */
 int getPlayersByTeam(int teamId, Player result[])
 {
     int count = 0;
@@ -121,11 +80,7 @@ int getPlayersByTeam(int teamId, Player result[])
     return count;
 }
 
-/*
- * countTeamPlayers
- * بترجع عدد لاعبين فريق معين.
- * لو الفريق مش موجود أو مفيهوش لاعبين، بترجع 0.
- */
+
 int countTeamPlayers(int teamId)
 {
     int count = 0;
@@ -137,29 +92,20 @@ int countTeamPlayers(int teamId)
     return count;
 }
 
-/*
- * deleteTeam (اختياري)
- * بتحذف فريق من القائمة برقمه، ولاعبينه بيتحذفوا معاه.
- * بترجع true لو اتحذف، و false لو الرقم مش موجود.
- *
- * ترتيب الحذف: اللاعبين الأول (بدالة deletePlayer
- * بتاعة الجزء #4) وبعدين الفريق نفسه، عشان مفيش لاعب
- * يفضل من غير فريق.
- */
+
 bool deleteTeam(int teamId)
 {
     if (getTeamById(teamId) == NULL) {
-        return false;   /* الفريق مش موجود */
+        return false;  
     }
 
-    /* حذف لاعبين الفريق الأول */
+   
     Player teamPlayers[MAX_PLAYERS];
     int n = getPlayersByTeam(teamId, teamPlayers);
     for (int i = 0; i < n; i++) {
         deletePlayer(teamPlayers[i].id);
     }
 
-    /* حذف الفريق نفسه بالتزحيف */
     for (int i = 0; i < teams.count; i++) {
         if (teams.items[i].id == teamId) {
             for (int j = i; j < teams.count - 1; j++) {
@@ -172,10 +118,7 @@ bool deleteTeam(int teamId)
     return false;
 }
 
-/*
- * positionName
- * بتحول مركز اللاعب (enum) لنص يتعرض على الشاشة.
- */
+
 const char *positionName(Position position)
 {
     static const char *names[] = { "GK", "DF", "MF", "FW" };
@@ -185,16 +128,7 @@ const char *positionName(Position position)
     return names[position];
 }
 
-/*
- * sortPlayersByNumber
- * بترتب اللاعبين تصاعدي حسب رقم القميص.
- *
- * الخوارزمية المستخدمة: Bubble Sort (الترتيب الفقاعي)
- * فكرتها بسيطة: بنلف على المصفوفة ونقارن كل لاعبين
- * جنب بعض، ولو ترتيبهم غلط بنبدلهم. كل لفة كاملة
- * بتطلع أكبر رقم قميص لآخر المصفوفة (زي الفقاعة
- * ما بتطلع لفوق)، وبنكرر لحد ما الكل يبقى مترتب.
- */
+
 void sortPlayersByNumber(Player arr[], int count)
 {
     for (int i = 0; i < count - 1; i++) {
@@ -209,13 +143,7 @@ void sortPlayersByNumber(Player arr[], int count)
     }
 }
 
-/*
- * printTeamPlayers
- * بتعرض لاعبين فريق معين: الرقم، الاسم، رقم القميص، المركز.
- * اللاعبين بيترتبوا برقم القميص قبل العرض (Bubble Sort).
- * لو رقم الفريق مش موجود، بتطبع رسالة وبترجع من غير ما
- * البرنامج يقع (حسب قواعد الفريق).
- */
+
 void printTeamPlayers(int teamId)
 {
     Team *team = getTeamById(teamId);
@@ -234,7 +162,7 @@ void printTeamPlayers(int teamId)
         return;
     }
 
-    /* ترتيب اللاعبين برقم القميص قبل العرض */
+ 
     sortPlayersByNumber(result, count);
 
     printf("%-5s %-25s %-8s %-15s\n", "ID", "Name", "Number", "Position");
