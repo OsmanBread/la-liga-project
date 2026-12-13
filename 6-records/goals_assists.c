@@ -1,10 +1,7 @@
 #include <stddef.h>
 #include "records.h"
-#include "../4-players/players.h"
 #include "../5-matches/matches.h"
-
-Player *getPlayerById(int playerId);
-Match *getMatchById(int matchId);
+#include "../8-profile/profile.h"
 
 PlayerRecord *addPlayerRecord(int matchId, int playerId)
 {
@@ -13,16 +10,13 @@ PlayerRecord *addPlayerRecord(int matchId, int playerId)
 
     if (match == NULL || player == NULL)
         return NULL;
-
-    if (match->played == false)
+    if (!match->played)
         return NULL;
-
     if (player->teamId != match->homeTeamId &&
         player->teamId != match->awayTeamId)
         return NULL;
 
-    for (int i = 0; i < match->recordCount; i++)
-    {
+    for (int i = 0; i < match->recordCount; i++) {
         if (match->playerRecords[i].playerId == playerId)
             return &match->playerRecords[i];
     }
@@ -79,15 +73,11 @@ bool recordAssists(int matchId, int playerId, int assists)
 int getPlayerGoals(int playerId)
 {
     Player *player = getPlayerById(playerId);
-    if (player == NULL)
-        return -1;
-    return player->goals;
+    return player == NULL ? -1 : player->goals;
 }
 
 int getPlayerAssists(int playerId)
 {
     Player *player = getPlayerById(playerId);
-    if (player == NULL)
-        return -1;
-    return player->assists;
+    return player == NULL ? -1 : player->assists;
 }
