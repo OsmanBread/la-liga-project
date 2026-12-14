@@ -10,7 +10,9 @@
 #define MAX_PLAYERS  (MAX_TEAMS * MAX_SQUAD)   /* 500 */
 #define MAX_MATCHES  380
 #define MAX_RECORDS  30
+#define MAX_T_Number  99                       //Elmeshad
 #define DATE_LEN     11                        /* "YYYY-MM-DD" */
+
 
 typedef enum { GK, DF, MF, FW } Position;
 
@@ -63,5 +65,6 @@ extern MatchList  matches;
 /* which list to look at; id = last id + 1, or 1 if the list is empty */
 typedef enum { L_TEAMS, L_PLAYERS, L_MATCHES } ListKind;
 int generateId(ListKind list);
+
 
 #endif

@@ -10,6 +10,7 @@ TeamList  getAllTeams(void);
 Team     *getTeamById(int teamId);        /* NULL if not found */
 bool      deleteTeam(int teamId);
 void      printTeams(void);
+void      getTeamsNames(const char* names[]);//Elmeshad
 
 PlayerList getPlayersByTeam(int teamId);
 void       printTeamPlayers(int teamId);

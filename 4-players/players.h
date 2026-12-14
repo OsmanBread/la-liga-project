@@ -10,5 +10,5 @@ bool    updatePlayer(int playerId, const char *name, int number,
                      Position position, int teamId);
 bool    deletePlayer(int playerId);
 bool    isNumberTaken(int teamId, int number);
-
+void    getPlayersNames(const char* names[]);//Elmeshad
 #endif

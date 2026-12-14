@@ -1,4 +1,5 @@
 /* main.c - program entry point, global lists, main menu loop.  Owner: member 1 */
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -65,145 +66,301 @@ static void readText(const char *prompt, char *out, int size)
 static void teamsMenu(void)
 {
     int choice;
-    printf("\n-- Teams --\n");
-    printf("1) List teams\n2) Add team\n3) Show team players\n0) Back\n");
-    choice = readInt("Choice: ");
-    if (choice == 1) {
-        printTeams();
-    } else if (choice == 2) {
-        char name[MAX_NAME], city[MAX_NAME], stadium[MAX_NAME];
-        readText("Team name: ", name, sizeof name);
-        readText("City: ", city, sizeof city);
-        readText("Stadium: ", stadium, sizeof stadium);
-        if (addTeam(name, city, stadium) == NULL) {
-            printf("Could not add team (name taken or list full).\n");
-        } else {
-            printf("Team added.\n");
-            saveData();
+    const char* options[] = {"List teams","Add team","Show team players"};
+    int count = sizeof(options) / sizeof(options[0]);
+
+    while ((choice = selectMenu("Teams Options", options, count)) != MENU_BACK)
+    {
+        switch (choice)
+        {
+        case 1:
+            printTeams();
+            system("pause");
+            break;
+
+
+        case 2:
+        {
+            system("cls");
+            char name[MAX_NAME], city[MAX_NAME], stadium[MAX_NAME];
+            readText("Team name: ", name, sizeof name);
+            readText("City: ", city, sizeof city);
+            readText("Stadium: ", stadium, sizeof stadium);
+            if (addTeam(name, city, stadium) == NULL) {
+                printf("Could not add team (name taken or list full).\n");
+            }
+            else {
+                printf("Team added.\n");
+                saveData();
+            }
+            break;
         }
-    } else if (choice == 3) {
-        int teamId;
-        printTeams();
-        teamId = readInt("Team id: ");
-        if (getTeamById(teamId) == NULL) {
-            printf("Team not found.\n");
-        } else {
-            printTeamPlayers(teamId);
-            printf("Players in team: %d\n", countTeamPlayers(teamId));
+
+        case 3:
+        {
+            system("cls");
+            int teamId;
+            const char* teamsname[MAX_TEAMS];
+
+            getTeamsNames(teamsname);
+            if ((teamId = selectMenu("Teams", teamsname, teams.count)) != MENU_BACK)
+            {
+                printTeamPlayers(teamId);
+                system("pause");
+            }
+            break;
         }
+        default:
+            break;
+
+
+        }
+        
     }
+
 }
 
 static void playersMenu(void)
 {
     int choice;
-    printf("\n-- Players --\n");
-    printf("1) Add player\n2) Edit player\n3) Delete player\n"
-           "4) Player profile\n0) Back\n");
-    choice = readInt("Choice: ");
-    if (choice == 1 || choice == 2) {
-        char name[MAX_NAME];
-        int playerId = 0, number, position, teamId;
-        if (choice == 2) {
-            playerId = readInt("Player id: ");
-        }
-        readText("Player name: ", name, sizeof name);
-        number   = readInt("Shirt number (1-99): ");
-        position = readInt("Position (0=GK 1=DF 2=MF 3=FW): ");
-        printTeams();
-        teamId   = readInt("Team id: ");
-        if (!isValidNumber(number, 1, 99) || !isValidNumber(position, 0, 3)) {
-            printf("Invalid number or position.\n");
-        } else if (getTeamById(teamId) == NULL) {
-            printf("Team not found.\n");
-        } else if (choice == 1) {
-            if (isNumberTaken(teamId, number)
-                || addPlayer(name, number, (Position)position, teamId) == NULL) {
-                printf("Could not add player (number taken or squad full).\n");
-            } else {
+    const char* options[] = { "Add player","Edit player","Delete player","Player profile" };
+    int count = sizeof(options) / sizeof(options[0]);
+    
+    char name[MAX_NAME];
+    int playerId = 0, number, position, teamId;
+    const char* positions[] = { "GK","DF","MF","FW" };
+    const char* teamsname[MAX_TEAMS];
+    getTeamsNames(teamsname);
+    const char* playersname[MAX_PLAYERS];
+    getPlayersNames(playersname);
+
+    while ((choice = selectMenu("Players Options", options, count)) != MENU_BACK)
+    {
+        switch (choice)
+        {
+        case 1:
+        {
+            readText("Player name: ", name, sizeof name);
+            if ((position = selectMenu("Player Position", positions, 4)-1) == MENU_BACK)
+                break;
+            if ((teamId = selectMenu("Teams", teamsname, teams.count)) == MENU_BACK)
+                break;
+            do
+            {
+                system("cls");
+                number = readInt("Shirt number (1-99): ");
+                if (isNumberTaken(teamId, number))
+                {
+                    printf("this number already taken\n");
+                    printf("\ntry another");
+                    system("pause");
+                }
+            } while (isNumberTaken(teamId, number));
+            
+            if (addPlayer(name, number, (Position)position, teamId) == NULL)
+            {
+                printf("Could not add player squad full.\n");
+                system("pause");
+            }
+            else
+            {
                 printf("Player added.\n");
                 saveData();
-            }
-        } else {
-            if (updatePlayer(playerId, name, number,
-                             (Position)position, teamId)) {
-                printf("Player updated.\n");
-                saveData();
-            } else {
-                printf("Could not update player.\n");
+                system("pause");
             }
         }
-    } else if (choice == 3) {
-        int playerId = readInt("Player id: ");
-        if (deletePlayer(playerId)) {
-            printf("Player deleted.\n");
-            saveData();
-        } else {
-            printf("Player not found.\n");
+        break;
+        case 2:
+        {
+            int choiceToEdit;
+            if ((playerId = selectMenu("Players", playersname, players.count)) != MENU_BACK)
+            {
+                number = players.items[playerId-1].number;
+                position = players.items[playerId-1].position;
+                teamId = players.items[playerId-1].teamId;
+                strncpy(name, players.items[playerId - 1].name, sizeof name - 1);
+                name[sizeof name - 1] = '\0';
+                const char* optionsToEdit[] = { "Name","Number","position" };
+                while ((choiceToEdit = selectMenu("Player To Edit", optionsToEdit, 3)) != MENU_BACK)
+                {
+                    switch (choiceToEdit)
+                    {
+                    case 1:
+                        readText("Player name: ", name, sizeof name);
+                        break;
+                    case 2:
+                        do
+                        {
+                            system("cls");
+                            number = readInt("shirt number (1-99): ");
+                            if (isNumberTaken(teamId, number))
+                            {
+                                printf("this number already taken\n");
+                                printf("\ntry another");
+                                system("pause");
+                            }
+                        } while (isNumberTaken(teamId, number));
+                        break;
+                    case 3:
+                        if ((position = selectMenu("Player Position", positions, 4) - 1) == MENU_BACK)
+                            break;
+                        break;
+                    }
+
+                    if (updatePlayer(playerId, name, number,
+                        (Position)position, teamId)) {
+                        printf("Player updated.\n");
+                        saveData();
+                        system("pause");
+                    }
+                    else {
+                        printf("Could not update player.\n");
+                        system("pause");
+                    }
+                }
+
+            }
         }
-    } else if (choice == 4) {
-        int playerId = readInt("Player id: ");
-        if (getPlayerById(playerId) == NULL) {
-            printf("Player not found.\n");
-        } else {
-            printPlayerProfile(playerId);
+        break;
+        case 3:
+        {
+            if ((playerId = selectMenu("Players", playersname, players.count)) != MENU_BACK)
+            {
+                if (deletePlayer(playerId))
+                {
+                    printf("Player deleted.\n");
+                    saveData();
+                    system("pause");
+                }
+            }
+            break;
         }
+        case 4:
+        {
+            if ((playerId = selectMenu("Players", playersname, players.count)) != MENU_BACK)
+            {
+                printPlayerProfile(playerId);
+                system("pause");
+            }
+            break;
+        }
+        }
+        
     }
 }
 
 static void matchesMenu(void)
 {
     int choice;
-    printf("\n-- Matches --\n");
-    printf("1) List matches\n2) Add match\n3) Save result\n"
-           "4) Add player stats to a match\n0) Back\n");
-    choice = readInt("Choice: ");
-    if (choice == 1) {
-        printMatches();
-    } else if (choice == 2) {
-        char date[DATE_LEN];
-        int homeId, awayId;
-        printTeams();
-        homeId = readInt("Home team id: ");
-        awayId = readInt("Away team id: ");
-        readText("Date (YYYY-MM-DD): ", date, sizeof date);
-        if (addMatch(homeId, awayId, date) == NULL) {
-            printf("Could not add match (teams must exist and differ).\n");
-        } else {
-            printf("Match added.\n");
+    const char* options[] = { "List matches","Add match","Save result","Add player stats to a match" };
+    int count = sizeof(options) / sizeof(options[0]);
+    const char* teamsname[MAX_TEAMS];
+    getTeamsNames(teamsname);
+    const char* matchNames[MAX_MATCHES];
+    getMatchs(matchNames);
+    while ((choice = selectMenu("Matches Options", options, count)) != MENU_BACK)
+    {
+        switch (choice)
+        {
+        case 1:
+        {
+            printMatches();
+            system("pause");
+        }
+        break;
+        case 2:
+        {
+            char date[DATE_LEN];
+            int homeId, awayId;
+
+            if ((homeId = selectMenu("Home Team", teamsname, teams.count)) == MENU_BACK)
+                break;
+            do
+            {
+                system("cls");
+
+                if ((awayId = selectMenu("Away Team", teamsname, teams.count)) == MENU_BACK)
+                    break;
+
+                if (homeId == awayId)
+                {
+                    printf("choose another team !\n");
+                    system("pause");
+                }
+            } while (homeId == awayId);
+
+            readText("Date (YYYY-MM-DD): ", date, sizeof date);
+            if (addMatch(homeId, awayId, date) == NULL) {
+                printf("Could not add match (teams must exist and differ).\n");
+            }
+            else {
+                printf("Match added.\n");
+                saveData();
+            }
+        }
+        break;
+        case 3:
+        {
+            int matchId, homeScore, awayScore;
+            do
+            {
+                system("cls");
+                if ((matchId = selectMenu("Match Names", matchNames, matches.count)) == MENU_BACK)
+                    break;
+                if (matches.items[matchId - 1].played)
+                {
+                    printf("this match played already !\n");
+                    system("pause");
+                }
+            } while (matches.items[matchId - 1].played);
+            if (matches.items[matchId - 1].played)
+            {
+                break;
+            }
+            else
+            {
+                homeScore = readInt("Home score: ");
+                awayScore = readInt("Away score: ");
+                if (setMatchResult(matchId, homeScore, awayScore)) {
+                    printf("Result saved: %s\n", getMatchResult(matchId));
+                    saveData();
+                }
+                else {
+                    printf("Could not save result.\n");
+                }
+            }
+
+        }
+        break;
+        case 4:
+        {
+            int matchId, playerId, goals, assists, minutes;
+            printMatches();
+            matchId = readInt("Match id: ");
+            printf("---------------------------------------\n\n");
+            printTeamPlayers(matches.items[matchId-1].homeTeamId);
+            printf("---------------------------------------\n\n");
+            printTeamPlayers(matches.items[matchId - 1].awayTeamId);
+            printf("---------------------------------------\n\n");
+            playerId = readInt("Player id: ");
+            if (addPlayerRecord(matchId, playerId) == NULL) {
+                printf("Could not create the record.\n");
+                return;
+            }
+            goals = readInt("Goals: ");
+            assists = readInt("Assists: ");
+            minutes = readInt("Minutes (0-90): ");
+            if (!recordGoals(matchId, playerId, goals)
+                || !recordAssists(matchId, playerId, assists)
+                || !setMinutes(matchId, playerId, minutes)) {
+                printf("Some values were rejected.\n");
+            }
+            else {
+                printf("Player stats saved.\n");
+            }
             saveData();
         }
-    } else if (choice == 3) {
-        int matchId, homeScore, awayScore;
-        printMatches();
-        matchId   = readInt("Match id: ");
-        homeScore = readInt("Home score: ");
-        awayScore = readInt("Away score: ");
-        if (setMatchResult(matchId, homeScore, awayScore)) {
-            printf("Result saved: %s\n", getMatchResult(matchId));
-            saveData();
-        } else {
-            printf("Could not save result.\n");
         }
-    } else if (choice == 4) {
-        int matchId, playerId, goals, assists, minutes;
-        matchId  = readInt("Match id: ");
-        playerId = readInt("Player id: ");
-        if (addPlayerRecord(matchId, playerId) == NULL) {
-            printf("Could not create the record.\n");
-            return;
-        }
-        goals   = readInt("Goals: ");
-        assists = readInt("Assists: ");
-        minutes = readInt("Minutes (0-90): ");
-        if (!recordGoals(matchId, playerId, goals)
-            || !recordAssists(matchId, playerId, assists)
-            || !setMinutes(matchId, playerId, minutes)) {
-            printf("Some values were rejected.\n");
-        } else {
-            printf("Player stats saved.\n");
-        }
-        saveData();
     }
 }
 
@@ -262,3 +419,4 @@ int main(void)
 
     return 0;
 }
+

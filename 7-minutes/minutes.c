@@ -14,11 +14,11 @@ bool setMinutes(int matchId, int playerId, int minutes)
     if (!isValidMinutes(minutes))
         return false;
 
-    Player *player = getPlayerById(playerId);
+    Player* player = getPlayerById(playerId);
     if (player == NULL)
         return false;
 
-    PlayerRecord *record = addPlayerRecord(matchId, playerId);
+    PlayerRecord* record = addPlayerRecord(matchId, playerId);
     if (record == NULL)
         return false;
 
@@ -30,7 +30,7 @@ bool setMinutes(int matchId, int playerId, int minutes)
 
 int getMinutesInMatch(int matchId, int playerId)
 {
-    Match *match = getMatchById(matchId);
+    Match* match = getMatchById(matchId);
     if (match == NULL || getPlayerById(playerId) == NULL)
         return -1;
 
@@ -43,6 +43,6 @@ int getMinutesInMatch(int matchId, int playerId)
 
 int getTotalMinutes(int playerId)
 {
-    Player *player = getPlayerById(playerId);
+    Player* player = getPlayerById(playerId);
     return player == NULL ? -1 : player->minutes;
 }

@@ -1,4 +1,3 @@
-/* storage.h - sample data and file save/load.  Owner: member 2 */
 #ifndef STORAGE_H
 #define STORAGE_H
 

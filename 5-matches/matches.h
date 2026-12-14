@@ -15,5 +15,6 @@ const char *getMatchResult(int matchId);   /* NULL if not played */
 Match      *getMatchById(int matchId);     /* NULL if not found */
 MatchList   getAllMatches(void);
 void        printMatches(void);
+void        getMatchs(const char* names[]);//Elmeshad
 
 #endif
