@@ -4,7 +4,6 @@
 
 #include "../1-common-league/common.h"
 
-/* 5 = League Table, 6 = Search (after the part 11 update) */
 #define MENU_EXIT    0
 #define MENU_TEAMS   1
 #define MENU_PLAYERS 2
@@ -13,13 +12,15 @@
 #define MENU_TABLE   5
 #define MENU_SEARCH  6
 
-void       showMainMenu(void);
-void       handleMenuChoice(int choice);   /* isValidNumber(choice, 0, 6) */
-void       showHomePage(void);             /* last results + quick links */
-MatchList  getLatestMatches(int n);
-PlayerList searchPlayerByName(const char *name);
-TeamList   searchTeamByName(const char *name);
-bool       isValidNumber(int value, int min, int max);
-void       runAllTests(void);
+#define MAIN_MENU_MATCHES_COUNT 5
+
+void showMainMenu(void);
+void handleIntegarInput(const char *prompt, int *out, int min, int max);
+void showHomePage(void);           
+void teamsMenu(void);
+void playersMenu(void);
+void matchesMenu(void);
+void search(void);
 
 #endif
+

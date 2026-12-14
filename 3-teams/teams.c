@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "teams.h"
-#include "players.h"   /* عشان deletePlayer بتاعة الجزء #4 */
+#include "../4-players/players.h"   /* عشان deletePlayer بتاعة الجزء #4 */
 
 Team *getTeamById(int teamId)
 {

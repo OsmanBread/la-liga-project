@@ -1,0 +1,5 @@
+# VS Code database files
+.vscode/*.db*
+.vscode/settings.json
+.vscode/c_cpp_properties.json
+
