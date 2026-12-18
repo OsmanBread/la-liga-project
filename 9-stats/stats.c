@@ -1,5 +1,6 @@
 /* stats.c - sorting and the top-n lists.  Owner: member 9 */
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "stats.h"
 #include "../3-teams/teams.h"
@@ -119,4 +120,5 @@ void printTopScorers(int n)
                team != NULL ? team->name : "?", list.items[i].goals,
                list.items[i].assists, list.items[i].minutes);
     }
+    system("pause");
 }

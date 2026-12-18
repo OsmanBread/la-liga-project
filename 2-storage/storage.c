@@ -122,7 +122,7 @@ void saveData(void)
     for (i = 0; i < teams.count; i++) {
         fprintf(file, "%d\n%s\n%s\n%s\n", teams.items[i].id,
                 teams.items[i].name, teams.items[i].city,
-                teams.items[i].stadium,teams);
+                teams.items[i].stadium);
     }
 
     fprintf(file, "%d\n", players.count);
