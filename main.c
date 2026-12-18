@@ -318,7 +318,7 @@ static void matchesMenu(void)
             } while (homeId == awayId);
 
             readText("Date (YYYY-MM-DD): ", date, sizeof date);
-            while ( validDate(date) ){
+            while ( !validDate(date) ){
                 printf("Wrong Format...");
                 system("pause");
                 readText("Date (YYYY-MM-DD): ", date, sizeof date);
