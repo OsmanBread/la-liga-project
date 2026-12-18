@@ -5,120 +5,162 @@
 #include "stats.h"
 #include "../3-teams/teams.h"
 
-/* ---------- insertion sort, high to low, keeps equal players in order ---------- */
-static PlayerList sortBy(PlayerList list, bool byGoals, bool byAssists)
+/* which statistic a sort / ranking is based on */
+typedef enum { KEY_GOALS, KEY_ASSISTS, KEY_MINUTES } StatKey;
+
+/* ---------- value of one statistic for a player ---------- */
+static int statOf(const Player *p, StatKey key)
 {
-    PlayerList sorted;
+    switch (key) {
+    case KEY_GOALS:   return p->goals;
+    case KEY_ASSISTS: return p->assists;
+    case KEY_MINUTES: return p->minutes;
+    }
+    return 0;
+}
+
+/* ---------- should player a be placed BEFORE player b? ----------
+ * 1) the main statistic, high first
+ * 2) tie-break: the other "performance" statistic (goals <-> assists)
+ * 3) tie-break: fewer minutes first (same output in fewer minutes is better),
+ *    except when the main statistic IS minutes
+ * Anything still equal keeps its original order (stable sort).            */
+static bool comesBefore(const Player *a, const Player *b, StatKey key)
+{
+    StatKey second = (key == KEY_ASSISTS) ? KEY_GOALS : KEY_ASSISTS;
+    if (key == KEY_MINUTES) {
+        second = KEY_GOALS;
+    }
+
+    if (statOf(a, key) != statOf(b, key)) {
+        return statOf(a, key) > statOf(b, key);
+    }
+    if (statOf(a, second) != statOf(b, second)) {
+        return statOf(a, second) > statOf(b, second);
+    }
+    if (key != KEY_MINUTES && a->minutes != b->minutes) {
+        return a->minutes < b->minutes;
+    }
+    return false;
+}
+
+/* ---------- stable insertion sort, in place ---------- */
+static void sortInPlace(PlayerList *list, StatKey key)
+{
+    int i, j;
     Player item;
-    int i, j, value, itemValue;
 
-    sorted.count = 0;
-    for (i = 0; i < list.count && i < MAX_PLAYERS; i++) {
-        item = list.items[i];
-        if (byGoals) {
-            itemValue = item.goals;
-        } else if (byAssists) {
-            itemValue = item.assists;
-        } else {
-            itemValue = item.minutes;
-        }
-
-        j = sorted.count;
-        while (j > 0) {
-            Player *before = &sorted.items[j - 1];
-            if (byGoals) {
-                value = before->goals;
-            } else if (byAssists) {
-                value = before->assists;
-            } else {
-                value = before->minutes;
-            }
-            if (value >= itemValue) {
-                break;
-            }
-            sorted.items[j] = sorted.items[j - 1];
+    if (list->count > MAX_PLAYERS) {
+        list->count = MAX_PLAYERS;           /* defensive: never read past the array */
+    }
+    for (i = 1; i < list->count; i++) {
+        item = list->items[i];
+        j = i;
+        while (j > 0 && comesBefore(&item, &list->items[j - 1], key)) {
+            list->items[j] = list->items[j - 1];
             j--;
         }
-        sorted.items[j] = item;
-        sorted.count++;
+        list->items[j] = item;
     }
-    return sorted;
 }
 
-/* ---------- sortPlayersByGoals: high -> low ---------- */
+/* ---------- public sorts: work on a copy, the caller's list is untouched ---------- */
 PlayerList sortPlayersByGoals(PlayerList playersList)
 {
-    return sortBy(playersList, true, false);
+    sortInPlace(&playersList, KEY_GOALS);
+    return playersList;
 }
 
-/* ---------- sortPlayersByAssists: high -> low ---------- */
 PlayerList sortPlayersByAssists(PlayerList playersList)
 {
-    return sortBy(playersList, false, true);
+    sortInPlace(&playersList, KEY_ASSISTS);
+    return playersList;
 }
 
-/* ---------- sortPlayersByMinutes: high -> low ---------- */
 PlayerList sortPlayersByMinutes(PlayerList playersList)
 {
-    return sortBy(playersList, false, false);
+    sortInPlace(&playersList, KEY_MINUTES);
+    return playersList;
 }
 
-/* ---------- cut the sorted list down to n players ---------- */
+/* ---------- cut a sorted list down to n players ---------- */
 static PlayerList firstN(PlayerList list, int n)
 {
-    PlayerList result;
-
-    result.count = 0;
     if (n <= 0) {
-        return result;
+        list.count = 0;
+    } else if (n < list.count) {
+        list.count = n;
     }
-    if (n > list.count) {
-        n = list.count;
-    }
-    while (result.count < n) {
-        result.items[result.count] = list.items[result.count];
-        result.count++;
-    }
-    return result;
+    return list;
 }
 
-/* ---------- getTopScorers ---------- */
+/* ---------- top-n lists (read the global players list) ---------- */
 PlayerList getTopScorers(int n)
 {
     return firstN(sortPlayersByGoals(players), n);
 }
 
-/* ---------- getTopAssists ---------- */
 PlayerList getTopAssists(int n)
 {
     return firstN(sortPlayersByAssists(players), n);
 }
 
-/* ---------- getMostMinutes ---------- */
 PlayerList getMostMinutes(int n)
 {
     return firstN(sortPlayersByMinutes(players), n);
 }
 
+/* ---------- one ranking table, shared by the three print functions ----------
+ * Players with 0 in the ranked statistic are not listed (a "top scorer" with
+ * no goals means nothing), except for minutes where 0 is simply "did not play". */
+static void printRanking(const char *title, PlayerList list, StatKey key)
+{
+    int i, shown = 0, rank = 0, previous = 0;
+
+    printf("\n%s\n", title);
+    printf("%-4s %-24s %-16s %3s %3s %5s\n",
+           "#", "Player", "Team", "G", "A", "Min");
+    printf("---- ------------------------ ---------------- --- --- -----\n");
+
+    for (i = 0; i < list.count; i++) {
+        const Player *p = &list.items[i];
+        const Team *team;
+        int value = statOf(p, key);
+
+        if (value <= 0) {
+            break;                           /* list is sorted: everything after is 0 too */
+        }
+        if (shown == 0 || value != previous) {
+            rank = i + 1;                    /* 1, 2, 2, 4 style ranking for ties */
+        }
+        previous = value;
+
+        team = getTeamById(p->teamId);
+        printf("%-4d %-24.24s %-16.16s %3d %3d %5d\n", rank, p->name,
+               team != NULL ? team->name : "?", p->goals, p->assists, p->minutes);
+        shown++;
+    }
+
+    if (shown == 0) {
+        printf("No data yet.\n");
+    }
+}
+
 /* ---------- printTopScorers: the scorers table ---------- */
 void printTopScorers(int n)
 {
-    PlayerList list = getTopScorers(n);
-    int i;
-
-    if (list.count == 0) {
-        printf("No players yet.\n");
-        return;
-    }
-
-    printf("Top scorers\n");
-    printf("%-4s %-24s %-16s %3s %3s %5s\n",
-           "#", "Player", "Team", "G", "A", "Min");
-    for (i = 0; i < list.count; i++) {
-        Team *team = getTeamById(list.items[i].teamId);
-        printf("%-4d %-24s %-16s %3d %3d %5d\n", i + 1, list.items[i].name,
-               team != NULL ? team->name : "?", list.items[i].goals,
-               list.items[i].assists, list.items[i].minutes);
-    }
+    printRanking("Top scorers", getTopScorers(n), KEY_GOALS);
     system("pause");
+}
+
+/* ---------- printTopAssists ---------- */
+void printTopAssists(int n)
+{
+    printRanking("Top assists", getTopAssists(n), KEY_ASSISTS);
+}
+
+/* ---------- printTopMinutes ---------- */
+void printTopMinutes(int n)
+{
+    printRanking("Most minutes played", getMostMinutes(n), KEY_MINUTES);
 }

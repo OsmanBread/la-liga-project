@@ -1,6 +1,4 @@
-
-#define _CRT_SECURE_NO_WARNINGS
-
+/* storage.c - sample data and file save/load.  Owner: member 2 */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
